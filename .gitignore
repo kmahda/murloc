@@ -1,0 +1,9 @@
+# Python virtual environment (each machine builds its own)
+.venv/
+
+# Compiled Python files, created automatically when code runs
+__pycache__/
+
+# Caches made by tools: ruff (linter) and pytest (tests, from Lecture 5)
+.ruff_cache/
+.pytest_cache/
