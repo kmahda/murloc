@@ -1,6 +1,6 @@
 # Visual design
 
-How the game looks in the terminal. Game rules are in `raw_game_design.md`.
+How the game looks in the terminal. Game rules are in `game_design.md`.
 
 ## Title screen
 - When the game loads: MrGlMrGl ASCII art + the game name, shown once, centred.
