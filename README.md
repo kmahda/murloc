@@ -1,6 +1,6 @@
 # Murloc game project
-# Status: work in progress
-# No AI-generated code: every line of code here is written by me.
+Status: work in progress
+No AI-generated code: every line of code here is written by me.
 
 A console game about a murloc named MrGlMrGl.
 It is a fan project. 
