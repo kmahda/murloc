@@ -37,6 +37,12 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 ### House parts
 
 6 bamboo, 4 reed, 5 stones, 2 rope, 4 shells.
+## Main menu
+
+- Options: Start level 1, Quit.
+- The player can type the number or the name, in any letter case, with extra spaces.
+- Wrong input → an in-world message, and the prompt again.
+- Stage: skeleton. Later idea (v1 or later): choose with the arrow keys + Enter.
 
 ## Actions
 
@@ -72,6 +78,8 @@ Which actions are available depends on the location (see "Actions depend on the 
     Stage: v1.
 15. **Help**: see "Help" below.
     Stage: skeleton.
+16. **Dance (secret)**: MrGlMrGl wiggles his fins. Nothing happens. An easter egg.
+    Stage: skeleton (shown in help for now; hidden from help from M-2b).
 
 Actions 12, 13 and 14 should not be in the normal list all the time. They live under a separate "system actions" command. Stage: v1.
 
@@ -79,10 +87,15 @@ More actions may be added later.
 
 ## Rules
 
+### Wrong input
+
+- MrGlMrGl has several phrases for a wrong input; one is picked at random each time.
+- Stage: MVP (needs `random`).
+
 ### Help
 
-- There are two ways to ask: the short command `help` and the question "What can I do here?".
-- The answer comes in-world (from the narrator or from MrGlMrGl), not as a technical list.
+- Ask with the short command `help`. (5 Dec: the long question "What can I do here?" was dropped — nobody types it when `help` exists.)
+- The answer: MrGlMrGl says a line in-world, then a short list of the actions he can do now.
 - Stage: skeleton.
 
 ### Actions depend on the place
