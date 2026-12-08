@@ -2,7 +2,6 @@ import string
 import subprocess
 
 
-
 def main():
     try:
         subprocess.run("clear", check=False)
@@ -17,10 +16,10 @@ def main():
         quit_game()
 
 
-
 def title():
     print("\n    <murloc ascii art>      \n")
     print("     === MURLOC ===      \n")
+
 
 def the_menu():
     menu_options = {"start level 1": "1", "quit": "2"}
@@ -29,6 +28,7 @@ def the_menu():
         print(f"{value}) {option}".title())
     print()
     return menu_options
+
 
 def players_choice(menu_options: dict):
     while True:
@@ -46,6 +46,7 @@ def players_choice(menu_options: dict):
         if choice in menu_options:
             return menu_options[choice]
         return choice
+
 
 def level_1():
     subprocess.run("clear", check=False)
@@ -74,6 +75,7 @@ def level_1():
         elif isinstance(answer, str):
             print(answer)
 
+
 def level_1_story():
     print(
         """
@@ -84,6 +86,7 @@ def level_1_story():
 """
     )
     print("   MrGlMrGl: MrgGlArh? <'Where am I?'>\n")
+
 
 def get_options(choice, current_state):
     actions = {
@@ -101,6 +104,7 @@ def get_options(choice, current_state):
         return hidden_actions[choice]
     return "\nMrGlMrGl thinks: he can ask for help, or swim away (quit).\n"
 
+
 def print_help(actions: dict, current_state):
     the_help = ""
     print("\nMrGlMrGl: GlArMrMr... <'What can I do...'>:\n")
@@ -110,6 +114,7 @@ def print_help(actions: dict, current_state):
         the_help += "- "
         the_help += f"{key}\n".capitalize()
     print(the_help)
+
 
 def look_around(current_state):
     check_locations(current_state)
@@ -138,6 +143,7 @@ def look_around(current_state):
         print("\nNew actions are available!")
     print()
 
+
 def check_locations(current_state):
     world_map = {
         "sea": ["lagoon"],
@@ -156,9 +162,8 @@ def check_locations(current_state):
     current_state["what_murloc_sees"] = what_can_be_seen[
         current_state["current_location"]
     ]
-    current_state["where_murloc_can_go"] = world_map[
-        current_state["current_location"]
-    ]
+    current_state["where_murloc_can_go"] = world_map[current_state["current_location"]]
+
 
 def go_to(current_state):
     print("\nGo to:")
@@ -184,6 +189,7 @@ def go_to(current_state):
 
     print(f"\nI'm in {current_state['current_location']} now.\n")
 
+
 def have_murloc_been_here(current_state, location_choice):
     if location_choice in current_state["visited_locations"]:
         if location_choice in current_state["looked_around_at"]:
@@ -200,19 +206,23 @@ def have_murloc_been_here(current_state, location_choice):
         current_state["visited_locations"].append(location_choice)
         current_state["current_location"] = location_choice
 
+
 def where_am_i(current_state):
     print(f"\n{current_state['current_location']}\n")
+
 
 def dance(current_state):
     print("\nMrGlMrGl wiggles his fins. Nothing happens.\n")
 
+
 def joke(current_state):
     print("\nTelling a joke. Ha-ha-ha\n")
+
 
 def quit_game(current_state=None):
     print("\nMrGlMrGl: MrgArh! <'Bye!'>\n")
     if current_state is not None:
         current_state["game_running"] = False
 
-main()
 
+main()
