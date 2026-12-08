@@ -10,7 +10,8 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 - The player plays as a murloc named **MrGlMrGl**.
 - He starts in a very beautiful and peaceful lagoon, which he has chosen as his place to live.
 - Goal of level 1: build a house in the lagoon.
-- TODO: the full lore. I'll write it later.
+- TODO: the full lore, stories and phrases. I'll write them later, in parts.
+- Until then, the texts in the game are kept simple: they only show the idea.
 
 ## The hero
 
@@ -34,9 +35,25 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 - bamboo forest ↔ old human camp
 - reed field ↔ old human camp
 
+### What MrGlMrGl can see
+
+What he can see from a place is not always where he can go.
+
+- From the sea: the lagoon and the bamboo forest.
+- From the old human camp: the bamboo forest, the reed field, the lagoon and the sea.
+- From the bamboo forest: he can't see the lagoon (the forest is too deep), but he can still go back there.
+
+### Finding paths
+
+- When MrGlMrGl arrives at a new place, he knows only the way back.
+- "Look around" finds the paths of the place.
+- Skeleton: one "look around" finds all paths of the place at once. A place where he has looked around keeps its paths. A place where he has only been, without looking around, knows only the way he came last time.
+- MVP: "look around" rolls a d20. The roll decides how much is revealed: only the description of the place, or the description and one new path. Paths are found one at a time. Each place remembers its own found paths.
+
 ### House parts
 
 6 bamboo, 4 reed, 5 stones, 2 rope, 4 shells.
+
 ## Main menu
 
 - Options: Start level 1, Quit.
@@ -49,9 +66,11 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 Which actions are available depends on the location (see "Actions depend on the place").
 
 1. **Look around**: describes what you see and checks for new paths, because at the start you don't know where to go. It can fail on a bad dice roll, with a message such as: "You squint to look around, but the wind blows dust into your eye. It hurts terribly. You can't see anything."
-   Stage: skeleton (always succeeds); failing with dice: MVP.
-2. **Go to a location**: describes the journey, and at the end you arrive there. The player can travel from a far location to the one they want, but the journey through each location on the way is described. Example (an idea, not the final text): "You walk through a reed field and see a fox trying to catch a rabbit. At last you leave the field and reach the bamboo forest. The route you chose was hard, but you made it to the lagoon."
+   Stage: skeleton (always succeeds, finds all paths at once); dice, failing and one path at a time: MVP (see "Finding paths").
+2. **Go to a location**: type `go to <location>`, for example `go to lagoon`, in any letter case. MrGlMrGl can go only to a place he knows the way to. A short line describes the journey, and he arrives there. `go to` without a place: MrGlMrGl answers in-world (he asks where to go).
    Stage: skeleton.
+   **Far travel (later):** the player can travel from a far location to the one they want, and the journey through each location on the way is described. Example (an idea, not the final text): "You walk through a reed field and see a fox trying to catch a rabbit. At last you leave the field and reach the bamboo forest. The route you chose was hard, but you made it to the lagoon." Far travel is allowed only when all areas are open and every place has been looked around in.
+   Stage: v1.
 3. **Search for an item**: describes the search. It can also fail, with a message like in "Look around". The fail messages for each action will be written later.
    Stage: skeleton (always succeeds); failing with dice: MVP.
 4. **Walk around the area**: stops the player from repeating the same action again and again. Before the next "search for an item", the player has to walk around to find a better item or a better place.
@@ -72,14 +91,18 @@ Which actions are available depends on the location (see "Actions depend on the 
     Stage: v1.
 12. **Save the game**: saves the game at this point.
     Stage: v1.
-13. **Quit**: saves the game and quits. Kernel signals are handled too: Ctrl+C saves before exiting, or better, asks the player whether they really want to exit.
-    Stage: quit in skeleton; save and Ctrl+C: v1.
+13. **Quit**: saves the game and quits. Kernel signals are handled too: Ctrl+C saves before exiting, or better, asks the player whether they really want to exit. Ctrl+D (end of input) quits with the goodbye line, like `quit`.
+    Stage: quit and Ctrl+D in skeleton; save and Ctrl+C: v1. Idea for v1: in a real terminal, Ctrl+D is ignored, as if it was never pressed.
 14. **Go back to the menu**: saves the game and goes back to level selection.
     Stage: v1.
 15. **Help**: see "Help" below.
     Stage: skeleton.
-16. **Dance (secret)**: MrGlMrGl wiggles his fins. Nothing happens. An easter egg.
-    Stage: skeleton (shown in help for now; hidden from help from M-2b).
+16. **Secret actions**: never shown in help. Easter eggs.
+    - `dance`: MrGlMrGl wiggles his fins. Nothing happens.
+    - `joke`: MrGlMrGl tells a joke. In v1 it tells a random murloc-style joke from a pool of jokes.
+    - `where am i`: MrGlMrGl says where he is.
+    Stage: skeleton.
+    More hidden actions will be added over time
 
 Actions 12, 13 and 14 should not be in the normal list all the time. They live under a separate "system actions" command. Stage: v1.
 
@@ -101,7 +124,8 @@ More actions may be added later.
 ### Actions depend on the place
 
 - Each location has its own actions.
-- Actions unlock step by step. At the start, only "look around" is available. New actions appear when the player finds something or something happens.
+- Actions unlock step by step. At the start, only "look around", "help" and "quit" are available. New actions appear when the player finds something or something happens. Example: "go to" unlocks when the first path is found.
+- When new actions unlock, the game shows "New actions are available!" (a game message, see `visual_design.md`).
 - The player must never get stuck: there is always at least one useful action, and system actions (help, quit) always work.
 - Stage: simple unlocks in the skeleton; full step-by-step unlocks later.
 - TODO: write the unlock order (which event unlocks which action).

@@ -26,6 +26,11 @@ How the game looks in the terminal. Game rules are in `game_design.md`.
 - Format: `MrGlMrGl: MrgGlArh? <'Where am I?'>`
 - Name, then murloc words, then the translation in `<' '>`.
 
+## Game messages
+- The game itself speaks: not MrGlMrGl and not the narrator.
+- Example: `New actions are available!`
+- Skeleton: plain text. MVP: italic + colour.
+
 ## Prompt
 - `~> `
 
@@ -52,6 +57,7 @@ How the game looks in the terminal. Game rules are in `game_design.md`.
 | Prompt `~>` | blue |
 | Player input | bold white |
 | Unknown command | italic grey |
+| Game message | italic, colour: TODO |
 
 - Made with ANSI escape codes (no library).
 - Italic doesn't work in every terminal: test it first.
@@ -68,10 +74,11 @@ How the game looks in the terminal. Game rules are in `game_design.md`.
     the warm sand of a quiet lagoon.
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-MrGlMrGl: MrgGlArh? <"Where am I?">
+MrGlMrGl: MrgGlArh? <'Where am I?'>
 
 ~>
 ```
 
 ## Help
-- MrGlMrGl's line, an empty line, then the actions as a list (`- Dance`, `- Help`, `- Quit`), then an empty line.
+- MrGlMrGl's line, an empty line, then the actions he can do now as a list (`- Look around`, `- Help`, `- Quit`), then an empty line.
+- Secret actions are never listed.
