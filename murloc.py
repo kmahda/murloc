@@ -61,6 +61,18 @@ def level_1():
         "bag": "Empty",
         "storage": "Empty",
         "game_running": True,
+        "actions": {
+            "look around": look_around,
+            "go to": go_to,
+            "help": print_help,
+            "quit": quit_game,
+        },
+        "hidden_actions": {
+            "dance": dance,
+            "joke": joke,
+            "where am i": where_am_i,
+            "locs": locs,
+        },
     }
     while current_state["game_running"]:
         choice = (
@@ -69,9 +81,9 @@ def level_1():
             .strip()
             .translate(str.maketrans("", "", string.punctuation))
         )
-        answer = get_options(choice, current_state)
+        answer, argument = get_options(choice, current_state)
         if callable(answer):
-            answer(current_state)
+            answer(current_state, argument)
         elif isinstance(answer, str):
             print(answer)
 
@@ -89,34 +101,51 @@ def level_1_story():
 
 
 def get_options(choice, current_state):
-    actions = {
-        "look around": look_around,
-        "go to": go_to,
-        "help": print_help,
-        "quit": quit_game,
-    }
-    hidden_actions = {"dance": dance, "joke": joke, "where am i": where_am_i}
-    if choice == "help":
-        return print_help(actions, current_state)
-    if choice in actions and choice in current_state["unlocked_actions"]:
-        return actions[choice]
-    elif choice in hidden_actions:
-        return hidden_actions[choice]
-    return "\nMrGlMrGl thinks: he can ask for help, or swim away (quit).\n"
+    for key in current_state["actions"]:
+        if choice.startswith(f"{key} "):
+            command = key
+            argument = choice.removeprefix(f"{key} ").strip()
+            if command in current_state["unlocked_actions"]:
+                return current_state["actions"][command], argument
+            return unknown_command, None
+        elif choice == key:
+            command = key
+            argument = None
+            if command in current_state["unlocked_actions"]:
+                return current_state["actions"][command], argument
+            return unknown_command, None
+
+    for key in current_state["hidden_actions"]:
+        if choice.startswith(f"{key} "):
+            command = key
+            argument = choice.removeprefix(f"{key} ").strip()
+            return current_state["hidden_actions"][command], argument
+        elif choice == key:
+            command = key
+            argument = None
+            return current_state["hidden_actions"][command], argument
+    return unknown_command, None
 
 
-def print_help(actions: dict, current_state):
+def unknown_command(current_state, argument):
+    print("\nMrGlMrGl thinks: he can ask for help, or swim away (quit).\n")
+
+
+def print_help(current_state, argument):
     the_help = ""
     print("\nMrGlMrGl: GlArMrMr... <'What can I do...'>:\n")
-    for key in actions:
+    for key in current_state["actions"]:
         if key not in current_state["unlocked_actions"]:
             continue
         the_help += "- "
+        if key == "go to":
+            the_help += f"{key.capitalize()} <location>\n"
+            continue
         the_help += f"{key}\n".capitalize()
     print(the_help)
 
 
-def look_around(current_state):
+def look_around(current_state, argument):
     check_locations(current_state)
     if "lagoon" in current_state["what_murloc_sees"]:
         print("\nI see a Lagoon.\n")
@@ -165,28 +194,20 @@ def check_locations(current_state):
     current_state["where_murloc_can_go"] = world_map[current_state["current_location"]]
 
 
-def go_to(current_state):
-    print("\nGo to:")
-    for location in current_state["where_murloc_can_go"]:
-        print(f"- {location.title()}")
-    print(f"- Stay in {current_state['current_location'].title()} [Stay]\n")
-    while True:
-        location_choice = (
-            input("~> ")
-            .lower()
-            .strip()
-            .translate(str.maketrans("", "", string.punctuation))
+def go_to(current_state, argument):
+    location_choice = argument
+    if location_choice is None:
+        print("\nWhere to?\n")
+        return
+    if location_choice not in current_state["where_murloc_can_go"]:
+        print(
+            f"\nMrGlMrGl: MrGlArh! <'I cannot go to \"{location_choice.title()}\"'>\n"
         )
-        if location_choice == "stay":
-            print(f"\nStaying in {current_state['current_location'].title()}.\n")
-            return
-        if location_choice not in current_state["where_murloc_can_go"]:
-            print(f"MrGlMrGl: MrGlArh! <'I cannot go to \"{location_choice}\"!'>\n")
-            continue
-        break
-
+        return
+    if location_choice == current_state["current_location"]:
+        print("\nI'm already here!\n")
+        return
     have_murloc_been_here(current_state, location_choice)
-
     print(f"\nI'm in {current_state['current_location']} now.\n")
 
 
@@ -207,19 +228,23 @@ def have_murloc_been_here(current_state, location_choice):
         current_state["current_location"] = location_choice
 
 
-def where_am_i(current_state):
+def where_am_i(current_state, argument):
     print(f"\n{current_state['current_location']}\n")
 
 
-def dance(current_state):
+def dance(current_state, argument):
     print("\nMrGlMrGl wiggles his fins. Nothing happens.\n")
 
 
-def joke(current_state):
+def joke(current_state, argument):
     print("\nTelling a joke. Ha-ha-ha\n")
 
 
-def quit_game(current_state=None):
+def locs(current_state, argument):
+    print(current_state["where_murloc_can_go"])
+
+
+def quit_game(current_state=None, argument=None):
     print("\nMrGlMrGl: MrgArh! <'Bye!'>\n")
     if current_state is not None:
         current_state["game_running"] = False
