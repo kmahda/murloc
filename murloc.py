@@ -216,13 +216,13 @@ def go_to(current_state, argument):
     if location_choice is None:
         print("\nWhere to?\n")
         return
+    if location_choice == current_state["current_location"]:
+        print("\nI'm already here!\n")
+        return
     if location_choice not in current_state["where_murloc_can_go"]:
         print(
             f"\nMrGlMrGl: MrGlArh! <'I cannot go to \"{location_choice.title()}\"'>\n"
         )
-        return
-    if location_choice == current_state["current_location"]:
-        print("\nI'm already here!\n")
         return
     have_murloc_been_here(current_state, location_choice)
     if current_state["found_items"] != []:
@@ -300,6 +300,7 @@ def search(current_state, argument):
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
     current_state["searched_here"] = True
+    print("New actions are available!")
 
 
 def collect(current_state, argument):
@@ -319,14 +320,19 @@ def collect(current_state, argument):
 
 
 def drop(current_state, argument):
+    if argument is None:
+        print("\nI'm wondering... What should I drop?\n")
+        return
     item = argument
     if item not in current_state["bag"]:
-        print("There is no such item in the bag.")
+        print("\nThere is no such item in the bag.\n")
         return
     current_state["bag"][item] -= 1
     if current_state["bag"][item] == 0:
         current_state["bag"].pop(item)
-    print(f"{item.title()} is dropped.")
+    if current_state["bag"] == {}:
+        current_state["unlocked_actions"].remove("drop")
+    print(f"\n{item.title()} is dropped.\n")
 
 
 def walk_around(current_state, argument):
