@@ -57,12 +57,17 @@ def level_1():
         "visited_locations": ["lagoon"],
         "what_murloc_sees": [],
         "where_murloc_can_go": [],
-        "unlocked_actions": ["look around", "help", "quit"],
-        "bag": "Empty",
+        "unlocked_actions": ["look around", "help", "quit", "open the bag"],
+        "bag": {},
         "storage": "Empty",
         "game_running": True,
         "actions": {
             "look around": look_around,
+            "walk around": walk_around,
+            "search the area": search,
+            "collect": collect,
+            "open the bag": open_the_bag,
+            "drop": drop,
             "go to": go_to,
             "help": print_help,
             "quit": quit_game,
@@ -73,6 +78,8 @@ def level_1():
             "where am i": where_am_i,
             "locs": locs,
         },
+        "found_items": [],
+        "searched_here": False,
     }
     while current_state["game_running"]:
         choice = (
@@ -141,6 +148,12 @@ def print_help(current_state, argument):
         if key == "go to":
             the_help += f"{key.capitalize()} <location>\n"
             continue
+        elif key == "drop":
+            the_help += f"{key.capitalize()} <item from the bag>\n"
+            continue
+        elif key == "collect":
+            the_help += f"{key.capitalize()} <item>\n"
+            continue
         the_help += f"{key}\n".capitalize()
     print(the_help)
 
@@ -169,7 +182,11 @@ def look_around(current_state, argument):
         current_state["looked_around_at"].append(current_state["current_location"])
     if "go to" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("go to")
+        if "walk around" not in current_state["unlocked_actions"]:
+            current_state["unlocked_actions"].append("walk around")
         print("\nNew actions are available!")
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
     print()
 
 
@@ -208,6 +225,17 @@ def go_to(current_state, argument):
         print("\nI'm already here!\n")
         return
     have_murloc_been_here(current_state, location_choice)
+    if current_state["found_items"] != []:
+        output = "You left behind "
+        for item in current_state["found_items"]:
+            output += f"{item}, "
+        print(output[:-2] + ".\n")
+        current_state["found_items"] = []
+    if "collect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("collect")
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
+    current_state["searched_here"] = False
     print(f"\nI'm in {current_state['current_location']} now.\n")
 
 
@@ -228,12 +256,105 @@ def have_murloc_been_here(current_state, location_choice):
         current_state["current_location"] = location_choice
 
 
+def open_the_bag(current_state, argument):
+    if current_state["bag"] == {}:
+        print(
+            "\nI see a tiny hole on the bottom, but it seems okay. The bag is empty.\n"
+        )
+        return
+    print()
+    for key, value in current_state["bag"].items():
+        print(f"{key}: {value}")
+    print()
+    if "drop" not in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].append("drop")
+        print("\nNew actions are available!")
+
+
+def search(current_state, argument):
+    if current_state["found_items"] == [] and current_state["searched_here"]:
+        print("\nI've searched this area and there is nothing in here.\n")
+        return
+    elif current_state["found_items"] != [] and current_state["searched_here"]:
+        output = "\nI've already searched this area and I still see: "
+        for item in current_state["found_items"]:
+            output += f"{item}, "
+        print(output[:-2] + ".\n")
+        return
+    items_per_area = {
+        "sea": ["shell", "stone"],
+        "bamboo forest": ["bamboo", "stone"],
+        "reed field": ["reed", "stone"],
+        "old camp": ["rope"],
+        "lagoon": [],
+    }
+    current_state["found_items"] = items_per_area[current_state["current_location"]]
+    if current_state["found_items"] == []:
+        print("\nI've searched this area and there is nothing in here.\n")
+        return
+    current_state["unlocked_actions"].append("collect")
+    output = "\nYou've found: "
+    for item in current_state["found_items"]:
+        output += f"{item}, "
+    print(output[:-2] + ".\n")
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
+    current_state["searched_here"] = True
+
+
+def collect(current_state, argument):
+    if argument is None:
+        print("\nI'm wondering... What should I collect?\n")
+        return
+    item = argument
+    if item not in current_state["found_items"]:
+        print(f"\nThere is no {item} here.\n")
+        return
+    if item not in current_state["bag"]:
+        current_state["bag"][item] = 1
+    else:
+        current_state["bag"][item] += 1
+    current_state["found_items"].remove(item)
+    print(f"\nYou've put {item} in the bag.\n")
+
+
+def drop(current_state, argument):
+    item = argument
+    if item not in current_state["bag"]:
+        print("There is no such item in the bag.")
+        return
+    current_state["bag"][item] -= 1
+    if current_state["bag"][item] == 0:
+        current_state["bag"].pop(item)
+    print(f"{item.title()} is dropped.")
+
+
+def walk_around(current_state, argument):
+    if "search the area" not in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].append("search the area")
+        print("\nNew actions are available!")
+    if current_state["found_items"] != []:
+        output = "You left behind "
+        for item in current_state["found_items"]:
+            output += f"{item}, "
+        print(output[:-2] + ".\n")
+        current_state["found_items"] = []
+    if "collect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("collect")
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
+    current_state["searched_here"] = False
+    print("Walking around and describing the area.")
+
+
 def where_am_i(current_state, argument):
     print(f"\n{current_state['current_location']}\n")
 
 
 def dance(current_state, argument):
     print("\nMrGlMrGl wiggles his fins. Nothing happens.\n")
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
 
 
 def joke(current_state, argument):
