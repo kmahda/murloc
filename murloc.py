@@ -17,13 +17,13 @@ def main():
 
 
 def title():
-    print("\n    <murloc ascii art>      \n")
-    print("     === MURLOC ===      \n")
+    print("\n    <murloc ascii art>\n")
+    print("     === MURLOC ===\n")
 
 
 def the_menu():
     menu_options = {"start level 1": "1", "quit": "2"}
-    print("      == M E N U ==   \n")
+    print("      == M E N U ==\n")
     for option, value in menu_options.items():
         print(f"{value}) {option}".title())
     print()
@@ -300,7 +300,7 @@ def search(current_state, argument):
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
     current_state["searched_here"] = True
-    print("New actions are available!")
+    print("New actions are available!\n")
 
 
 def collect(current_state, argument):
@@ -336,9 +336,6 @@ def drop(current_state, argument):
 
 
 def walk_around(current_state, argument):
-    if "search the area" not in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].append("search the area")
-        print("\nNew actions are available!")
     if current_state["found_items"] != []:
         output = "You left behind "
         for item in current_state["found_items"]:
@@ -350,7 +347,10 @@ def walk_around(current_state, argument):
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
     current_state["searched_here"] = False
-    print("Walking around and describing the area.")
+    print("\nWalking around and describing the area.\n")
+    if "search the area" not in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].append("search the area")
+        print("New actions are available!\n")
 
 
 def where_am_i(current_state, argument):

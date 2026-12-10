@@ -12,6 +12,7 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 - Goal of level 1: build a house in the lagoon.
 - TODO: the full lore, stories and phrases. I'll write them later, in parts.
 - Until then, the texts in the game are kept simple: they only show the idea.
+- **Quest start:** in the lagoon MrGlMrGl finds a small bag that a traveller has lost, together with a **house plan** that lists the parts needed for the house. The plan can't be dropped. Details: TODO (task M-2d).
 
 ## The hero
 
@@ -54,6 +55,16 @@ What he can see from a place is not always where he can go.
 
 6 bamboo, 4 reed, 5 stones, 2 rope, 4 shells.
 
+### Items in each place
+
+- Sea: shell, stone.
+- Bamboo forest: bamboo, stone.
+- Reed field: reed, stone.
+- Old human camp: rope.
+- Lagoon: nothing to search for (the lost bag and the house plan come with the quest, see "Story").
+- Places never run out of items.
+- Skeleton: one search finds one of each item of the place. Chances: MVP (see "Locations").
+
 ## Main menu
 
 - Options: Start level 1, Quit.
@@ -71,15 +82,25 @@ Which actions are available depends on the location (see "Actions depend on the 
    Stage: skeleton.
    **Far travel (later):** the player can travel from a far location to the one they want, and the journey through each location on the way is described. Example (an idea, not the final text): "You walk through a reed field and see a fox trying to catch a rabbit. At last you leave the field and reach the bamboo forest. The route you chose was hard, but you made it to the lagoon." Far travel is allowed only when all areas are open and every place has been looked around in.
    Stage: v1.
-3. **Search for an item**: describes the search. It can also fail, with a message like in "Look around". The fail messages for each action will be written later.
+3. **Search the area**: type `search the area`. MrGlMrGl searches the place and says what he has found, for example `You've found: shell, stone.` In a place with nothing to find: `I've searched this area and there is nothing in here.`
+   - Searching again in the same spot finds nothing new. He says what is still lying there (`I've already searched this area and I still see: …`) or that there is nothing in here. To search again for real, he has to move: walk around, or go to another place.
+   - It can also fail, with a message like in "Look around". The fail messages for each action will be written later.
    Stage: skeleton (always succeeds); failing with dice: MVP.
-4. **Walk around the area**: stops the player from repeating the same action again and again. Before the next "search for an item", the player has to walk around to find a better item or a better place.
-   Stage: MVP.
-5. **Collect an item**: puts an item into the bag. The first item to find in the first location is a small bag that a traveller has lost. Without it, the player can't carry much. Even with the bag they can't carry a lot, but without it they can carry even less. All required items have to be carried back to the lagoon and stored there.
-   Stage: skeleton (no limits); the lost bag and carrying limits: MVP.
-6. **Check the bag**: shows what is inside the bag and how much space is left. The player doesn't see an exact number, only a message such as "The bag is empty.", "The bag is almost full." or "The bag is full and heavy." (maybe more messages later).
-   Stage: skeleton (shows counts); messages instead of numbers: MVP.
-7. **Drop an item**: gets rid of an item, with a message on the screen.
+4. **Walk around the area**: type `walk around`. Stops the player from repeating the same search again and again: after a search, MrGlMrGl has to walk around (or go to another place) before the next search finds anything.
+   - Moving away leaves behind the found items he didn't collect. Only walk around and go to do this; other actions keep the found items.
+   - At the sea it is **swim around**, not walk around: a murloc doesn't walk in the sea.
+   Stage: skeleton (moved from MVP on 9 Dec); swim around at the sea: later.
+5. **Collect an item**: type `collect <item>`, for example `collect shell`. Puts one item that the search found into the bag. That item is then gone from the place until the next search.
+   - `collect` unlocks only after a search finds something. Every search that finds something shows "New actions are available!".
+   - `collect` without an item: `I'm wondering... What should I collect?` An item that is not here: `There is no rope here.`
+   - Collecting works with the bag closed.
+   - The first item to find in the first location is a small bag that a traveller has lost. Without it, the player can't carry much. Even with the bag they can't carry a lot, but without it they can carry even less. All required items have to be carried back to the lagoon and stored there.
+   Stage: skeleton (no limits; the bag is there from the start); the lost bag and carrying limits: MVP.
+6. **Open the bag**: type `open the bag`. Shows what is inside, one line per item (`shell: 2`). Empty bag: `I see a tiny hole on the bottom, but it seems okay. The bag is empty.` Available from the start.
+   - The bag stays open until MrGlMrGl does something that needs his hands or moves him: look around, go to, walk around, search the area and dance close it. Help, collect, joke, where am i and open the bag keep it open. Why: you can collect with the bag closed; dancing needs your hands; talking doesn't.
+   - Later: a story sentence instead of counts ("There are 2 shells in the bag", with correct plurals), and fill words instead of numbers ("The bag is empty.", "The bag is almost full.", "The bag is full and heavy.") with how much space is left.
+   Stage: skeleton (counts, open/closed bag); sentence, plurals and fill words: MVP.
+7. **Drop an item**: type `drop <item>`. `drop` is available only while the bag is open and not empty. It disappears when the last item is dropped. Messages: `Shell is dropped.`; no item → `I'm wondering... What should I drop?`; not in the bag → `There is no such item in the bag.`
    Stage: skeleton.
 8. **Store the items**: puts the items down next to the place where the house will be built.
    Stage: skeleton.
@@ -101,6 +122,7 @@ Which actions are available depends on the location (see "Actions depend on the 
     - `dance`: MrGlMrGl wiggles his fins. Nothing happens.
     - `joke`: MrGlMrGl tells a joke. In v1 it tells a random murloc-style joke from a pool of jokes.
     - `where am i`: MrGlMrGl says where he is.
+    - `locs` (for testing): shows the places he can go now. May be replaced by the map later.
     Stage: skeleton.
     More hidden actions will be added over time
 
