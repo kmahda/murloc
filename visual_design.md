@@ -28,7 +28,7 @@ How the game looks in the terminal. Game rules are in `game_design.md`.
 
 ## Game messages
 - The game itself speaks: not MrGlMrGl and not the narrator.
-- Example: `New actions are available!`
+- Examples: `New actions are available!`, `New quest available!`
 - Skeleton: plain text. MVP: italic + colour.
 
 ## Prompt

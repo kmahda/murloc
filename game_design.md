@@ -3,7 +3,7 @@
 How the game works: the hero, the world, the actions and the rules.
 How the screen looks (colours, frames, letter-by-letter text) is in `visual_design.md`.
 
-Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (dice, bag limit, risk) → **v1** (stats, map, save/load).
+Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (dice, storage, risk) → **v1** (stats, map, save/load).
 
 ## Story
 
@@ -12,7 +12,7 @@ Stages: **skeleton** (first playable version, everything succeeds) → **MVP** (
 - Goal of level 1: build a house in the lagoon.
 - TODO: the full lore, stories and phrases. I'll write them later, in parts.
 - Until then, the texts in the game are kept simple: they only show the idea.
-- **Quest start:** in the lagoon MrGlMrGl finds a small bag that a traveller has lost, together with a **house plan** that lists the parts needed for the house. The plan can't be dropped. Details: TODO (task M-2d).
+- **Quest start:** the first search in the lagoon finds a small bag that a traveller has lost. Inside is a **strange recipe**: the list of parts for the house. Reading it (`inspect strange recipe`) starts the quest. It keeps the name "strange recipe" for the whole game and can't be dropped.
 
 ## The hero
 
@@ -61,7 +61,7 @@ What he can see from a place is not always where he can go.
 - Bamboo forest: bamboo, stone.
 - Reed field: reed, stone.
 - Old human camp: rope.
-- Lagoon: nothing to search for (the lost bag and the house plan come with the quest, see "Story").
+- Lagoon: only the lost bag, once (see "Story"). 
 - Places never run out of items.
 - Skeleton: one search finds one of each item of the place. Chances: MVP (see "Locations").
 
@@ -90,24 +90,35 @@ Which actions are available depends on the location (see "Actions depend on the 
    - Moving away leaves behind the found items he didn't collect. Only walk around and go to do this; other actions keep the found items.
    - At the sea it is **swim around**, not walk around: a murloc doesn't walk in the sea.
    Stage: skeleton (moved from MVP on 9 Dec); swim around at the sea: later.
-5. **Collect an item**: type `collect <item>`, for example `collect shell`. Puts one item that the search found into the bag. That item is then gone from the place until the next search.
-   - `collect` unlocks only after a search finds something. Every search that finds something shows "New actions are available!".
+5. **Collect an item**: type `collect <item>`, for example `collect shell`. Takes one item that the search found. That item is then gone from the place until the next search.
+   - Before the bag is found, items go into MrGlMrGl's hands. After that, they go into the bag (see "Hands and bag").
+   - `collect bag` takes the lost bag, even with full hands.
+   - `collect` unlocks only after a search finds something.
    - `collect` without an item: `I'm wondering... What should I collect?` An item that is not here: `There is no rope here.`
    - Collecting works with the bag closed.
-   - The first item to find in the first location is a small bag that a traveller has lost. Without it, the player can't carry much. Even with the bag they can't carry a lot, but without it they can carry even less. All required items have to be carried back to the lagoon and stored there.
-   Stage: skeleton (no limits; the bag is there from the start); the lost bag and carrying limits: MVP.
-6. **Open the bag**: type `open the bag`. Shows what is inside, one line per item (`shell: 2`). Empty bag: `I see a tiny hole on the bottom, but it seems okay. The bag is empty.` Available from the start.
-   - The bag stays open until MrGlMrGl does something that needs his hands or moves him: look around, go to, walk around, search the area and dance close it. Help, collect, joke, where am i and open the bag keep it open. Why: you can collect with the bag closed; dancing needs your hands; talking doesn't.
-   - Later: a story sentence instead of counts ("There are 2 shells in the bag", with correct plurals), and fill words instead of numbers ("The bag is empty.", "The bag is almost full.", "The bag is full and heavy.") with how much space is left.
+   Stage: skeleton.
+6. **Open the bag**: type `open the bag`. Shows what is inside, one line per item (`shell: 2`). Available from the start.
+   - Before the bag is found, MrGlMrGl remembers that he has no bag and shows what he holds in his hands.
+   - Opening the bag unlocks `drop` and `inspect`. Closing it locks them again.
+   - The bag stays open until MrGlMrGl does something that needs his hands or moves him: look around, go to, walk around, search the area, build a house and dance close it. Help, collect, inspect, quests, joke, where am i and open the bag keep it open.
+   - Later: a story sentence instead of counts ("There are 2 shells in the bag", with correct plurals), and fill words instead of numbers ("The bag is almost full.").
    Stage: skeleton (counts, open/closed bag); sentence, plurals and fill words: MVP.
-7. **Drop an item**: type `drop <item>`. `drop` is available only while the bag is open and not empty. It disappears when the last item is dropped. Messages: `Shell is dropped.`; no item → `I'm wondering... What should I drop?`; not in the bag → `There is no such item in the bag.`
+7. **Drop an item**: type `drop <item>`. Works for the hands and for the bag, only while the bag is open and not empty. Messages: `Shell is dropped.`; no item → `I'm wondering... What should I drop?`; not in the bag → `There is no rope in the bag.`; not in the hands → `I don't have a rope.`
+   - Quest items can't be dropped: `I can't drop a quest item.`
    Stage: skeleton.
-8. **Store the items**: puts the items down next to the place where the house will be built.
-   Stage: skeleton.
-9. **Build a house**: tries to build the house. It's impossible to finish without all the parts. A try without all the parts can destroy some of them. Without tools the chance is lower than average: building without tools takes at least 2 tries.
-   Stage: skeleton (always succeeds when all parts are stored); risk: MVP; tools: v1.
-10. **Check the quest**: shows the current quest and which requirements are done and which are not done yet.
-    Stage: skeleton.
+8. **Storage**: a place in the lagoon for items that don't fit into the bag. Built with a separate action, `build a storage`. Idea: it is a secret action that needs 10 stones.
+   Stage: MVP.
+9. **Build a house**: type `build a house`. It needs all 21 house parts in the bag.
+   - It unlocks in the lagoon when the recipe has been read and at least 7 house parts are in the bag. Extra parts of one kind don't count: 7 stones count as 5. The game checks this on arrival in the lagoon and when the recipe is read there for the first time.
+   - Once unlocked, it stays unlocked.
+   - Outside the lagoon: `I won't build in this location.`
+   - No house parts: `I don't have enough materials to try...`
+   - Some parts are missing: `I still need more materials.` Nothing breaks.
+   - All parts: the house is built (see "End of the level").
+   - MVP: building rolls the dice, and a failed try can destroy some parts. Without tools it takes at least 2 tries.
+   Stage: skeleton (always succeeds with all parts); risk: MVP; tools: v1.
+10. **Check the quests**: type `quests`. Shows the list of received quests with a short description. Unlocks when the first quest is received.
+    Stage: skeleton (list); which requirements are done: later.
 11. **Check the map**: shows the parts of the map that have been revealed. Places are added once the player has seen them. Drawn in ASCII, with the unknown parts hidden like a fog of war. The map must be found first (see "The map is found, not given").
     Stage: v1.
 12. **Save the game**: saves the game at this point.
@@ -125,6 +136,10 @@ Which actions are available depends on the location (see "Actions depend on the 
     - `locs` (for testing): shows the places he can go now. May be replaced by the map later.
     Stage: skeleton.
     More hidden actions will be added over time
+17. **Inspect an item**: type `inspect <item>`. Describes an item from the hands or the bag. Available while the bag is open.
+    - The first `inspect strange recipe` shows the house parts and starts the quest: `New quest available!`
+    - No item: `Inspecting... But what? That's a good question.` An item he doesn't have: the same answers as in "Drop an item".
+    Stage: skeleton (placeholder descriptions); real descriptions: with the lore.
 
 Actions 12, 13 and 14 should not be in the normal list all the time. They live under a separate "system actions" command. Stage: v1.
 
@@ -146,11 +161,18 @@ More actions may be added later.
 ### Actions depend on the place
 
 - Each location has its own actions.
-- Actions unlock step by step. At the start, only "look around", "help" and "quit" are available. New actions appear when the player finds something or something happens. Example: "go to" unlocks when the first path is found.
-- When new actions unlock, the game shows "New actions are available!" (a game message, see `visual_design.md`).
+- Actions unlock step by step. At the start, only "look around", "open the bag", "help" and "quit" are available. New actions appear when the player finds something or something happens. Example: "go to" unlocks when the first path is found.
+- The game shows "New actions are available!" only the first time MrGlMrGl learns an action, not every time it unlocks again (a game message, see `visual_design.md`).
 - The player must never get stuck: there is always at least one useful action, and system actions (help, quit) always work.
 - Stage: simple unlocks in the skeleton; full step-by-step unlocks later.
-- TODO: write the unlock order (which event unlocks which action).
+- Unlock order in the skeleton: look around → go to, walk around → search the area → collect. Open the bag → drop, inspect. Read the recipe → quests. 7 house parts → build a house.
+
+### Hands and bag
+
+- Before the bag is found, MrGlMrGl carries items in his hands: up to 4 items of any kind. After that: `My hands are full. What if I had a bag...`
+- When he takes the bag, everything from his hands goes into it. He doesn't carry items in his hands any more.
+- The bag holds 22 items: the recipe and exactly 21 house parts. An extra item takes the place of a needed part, so the player has to drop it.
+- Stage: skeleton.
 
 ### Chance grows with each try
 
@@ -176,3 +198,5 @@ More actions may be added later.
 ## End of the level
 
 - The level is complete, and the game ends at this point, once the house is built.
+- After the win: a success text and `The End.`, then a pause, then the main menu. The pause is temporary.
+- Later (v1.3 or later): a new quest after the house, and "Start next level" in the menu.

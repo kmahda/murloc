@@ -52,21 +52,29 @@ def level_1():
     subprocess.run("clear", check=False)
     level_1_story()
     current_state = {
+        "house_quest_received": False,
         "current_location": "lagoon",
         "looked_around_at": [],
         "visited_locations": ["lagoon"],
         "what_murloc_sees": [],
         "where_murloc_can_go": [],
         "unlocked_actions": ["look around", "help", "quit", "open the bag"],
+        "known_actions": ["look around", "help", "quit", "open the bag"],
+        "does_murloc_wear_a_bag": False,
         "bag": {},
+        "bag_limit": 4,
+        "items_in_the_bag": 0,
         "storage": "Empty",
         "game_running": True,
         "actions": {
+            "quests": print_quests,
             "look around": look_around,
             "walk around": walk_around,
             "search the area": search,
-            "collect": collect,
+            "build a house": build_a_house,
             "open the bag": open_the_bag,
+            "collect": collect,
+            "inspect": inspect,
             "drop": drop,
             "go to": go_to,
             "help": print_help,
@@ -77,6 +85,13 @@ def level_1():
             "joke": joke,
             "where am i": where_am_i,
             "locs": locs,
+        },
+        "items_per_area": {
+            "sea": ["shell", "stone"],
+            "bamboo forest": ["bamboo", "stone"],
+            "reed field": ["reed", "stone"],
+            "old camp": ["rope"],
+            "lagoon": ["bag"],
         },
         "found_items": [],
         "searched_here": False,
@@ -148,7 +163,10 @@ def print_help(current_state, argument):
         if key == "go to":
             the_help += f"{key.capitalize()} <location>\n"
             continue
-        elif key == "drop":
+        elif key == "drop" or key == "inspect":
+            if not current_state["does_murloc_wear_a_bag"]:
+                the_help += f"{key.capitalize()} <item in hands>\n"
+                continue
             the_help += f"{key.capitalize()} <item from the bag>\n"
             continue
         elif key == "collect":
@@ -156,6 +174,33 @@ def print_help(current_state, argument):
             continue
         the_help += f"{key}\n".capitalize()
     print(the_help)
+
+
+def quests(current_state, argument):
+    quest_descriptions = {
+        "new home": "quest description",
+    }
+    quest_requirements = {
+        "new home": {"bamboo": 6, "reed": 4, "stone": 5, "rope": 2, "shell": 4}
+    }
+    quest_completion = {
+        "new home": False,
+    }
+    return quest_descriptions, quest_requirements, quest_completion
+
+
+def print_quests(current_state, argument):
+    quest_descriptions, _quest_requirements, quest_completion = quests(
+        current_state, argument
+    )
+    print("Your quests:")
+    for quest_name in quest_descriptions:
+        if not quest_completion[quest_name]:
+            print(
+                f"{quest_name.title()}: {quest_descriptions[quest_name].capitalize()}"
+            )
+        elif quest_completion[quest_name]:
+            print(f"{quest_name.title()}: Completed.")
 
 
 def look_around(current_state, argument):
@@ -184,9 +229,13 @@ def look_around(current_state, argument):
         current_state["unlocked_actions"].append("go to")
         if "walk around" not in current_state["unlocked_actions"]:
             current_state["unlocked_actions"].append("walk around")
-        print("\nNew actions are available!")
+            if "walk around" not in current_state["known_actions"]:
+                current_state["known_actions"].append("walk around")
+                print("\nNew actions are available!")
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
     print()
 
 
@@ -235,8 +284,18 @@ def go_to(current_state, argument):
         current_state["unlocked_actions"].remove("collect")
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
     current_state["searched_here"] = False
     print(f"\nI'm in {current_state['current_location']} now.\n")
+    if (
+        can_murloc_build(current_state, argument)
+        and "build a house" not in current_state["unlocked_actions"]
+    ):
+        current_state["unlocked_actions"].append("build a house")
+        if "build a house" not in current_state["known_actions"]:
+            current_state["known_actions"].append("build a house")
+            print("\nNew actions are available!\n")
 
 
 def have_murloc_been_here(current_state, location_choice):
@@ -257,21 +316,38 @@ def have_murloc_been_here(current_state, location_choice):
 
 
 def open_the_bag(current_state, argument):
-    if current_state["bag"] == {}:
+    if current_state["bag"] == {} and current_state["does_murloc_wear_a_bag"]:
         print(
             "\nI see a tiny hole on the bottom, but it seems okay. The bag is empty.\n"
         )
         return
+    elif current_state["bag"] == {} and not current_state["does_murloc_wear_a_bag"]:
+        print("\nMy bag is empty... Oh, I don't have a bag, actually.\n")
+        return
+    if not current_state["does_murloc_wear_a_bag"]:
+        print("\nOh, I don't have a bag, actually... I'm carrying all in hands.")
     print()
     for key, value in current_state["bag"].items():
         print(f"{key}: {value}")
     print()
     if "drop" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("drop")
-        print("\nNew actions are available!")
+    if "inspect" not in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].append("inspect")
+    if (
+        "drop" not in current_state["known_actions"]
+        and "inspect" not in current_state["known_actions"]
+    ):
+        current_state["known_actions"].append("drop")
+        current_state["known_actions"].append("inspect")
+        print("\nNew actions are available!\n")
 
 
 def search(current_state, argument):
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
     if current_state["found_items"] == [] and current_state["searched_here"]:
         print("\nI've searched this area and there is nothing in here.\n")
         return
@@ -281,14 +357,9 @@ def search(current_state, argument):
             output += f"{item}, "
         print(output[:-2] + ".\n")
         return
-    items_per_area = {
-        "sea": ["shell", "stone"],
-        "bamboo forest": ["bamboo", "stone"],
-        "reed field": ["reed", "stone"],
-        "old camp": ["rope"],
-        "lagoon": [],
-    }
-    current_state["found_items"] = items_per_area[current_state["current_location"]]
+    current_state["found_items"] = current_state["items_per_area"][
+        current_state["current_location"]
+    ].copy()
     if current_state["found_items"] == []:
         print("\nI've searched this area and there is nothing in here.\n")
         return
@@ -297,10 +368,10 @@ def search(current_state, argument):
     for item in current_state["found_items"]:
         output += f"{item}, "
     print(output[:-2] + ".\n")
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
     current_state["searched_here"] = True
-    print("New actions are available!\n")
+    if "collect" not in current_state["known_actions"]:
+        current_state["known_actions"].append("collect")
+        print("\nNew actions are available!\n")
 
 
 def collect(current_state, argument):
@@ -311,12 +382,64 @@ def collect(current_state, argument):
     if item not in current_state["found_items"]:
         print(f"\nThere is no {item} here.\n")
         return
+    if (
+        item == "bag"
+        and not current_state["does_murloc_wear_a_bag"]
+        and current_state["current_location"] == "lagoon"
+    ):
+        current_state["does_murloc_wear_a_bag"] = True
+        current_state["items_per_area"]["lagoon"].remove("bag")
+        current_state["found_items"].remove("bag")
+        current_state["bag_limit"] = 22
+        current_state["bag"]["strange recipe"] = 1
+        current_state["items_in_the_bag"] += 1
+        print("I have a bag now. I can finally carry everything in it.")
+        return
+    if current_state["items_in_the_bag"] == current_state["bag_limit"]:
+        if not current_state["does_murloc_wear_a_bag"]:
+            print("My hands are full. What if I had a bag...")
+            return
+        print("My bag is full.")
+        return
     if item not in current_state["bag"]:
         current_state["bag"][item] = 1
+        current_state["items_in_the_bag"] += 1
     else:
         current_state["bag"][item] += 1
+        current_state["items_in_the_bag"] += 1
     current_state["found_items"].remove(item)
-    print(f"\nYou've put {item} in the bag.\n")
+    if not current_state["does_murloc_wear_a_bag"]:
+        print(f"\nI have {item} in hands.\n")
+    else:
+        print(f"\nYou've put {item} in the bag.\n")
+
+
+def inspect(current_state, argument):
+    if argument is None:
+        print("\nInspecting... But what? That's a good question.\n")
+        return
+    item = argument
+    if item not in current_state["bag"] and current_state["does_murloc_wear_a_bag"]:
+        print(f"\nThere is no {item} in the bag.\n")
+        return
+    elif (
+        item not in current_state["bag"] and not current_state["does_murloc_wear_a_bag"]
+    ):
+        print(f"\nI don't have a {item}.\n")
+        return
+    print(items_descriptions(current_state, argument))
+    if item == "strange recipe" and not current_state["house_quest_received"]:
+        current_state["house_quest_received"] = True
+        current_state["unlocked_actions"].append("quests")
+        print("\nNew quest available!\n")
+        if (
+            can_murloc_build(current_state, argument)
+            and "build a house" not in current_state["unlocked_actions"]
+        ):
+            current_state["unlocked_actions"].append("build a house")
+            if "build a house" not in current_state["known_actions"]:
+                current_state["known_actions"].append("build a house")
+                print("\nNew actions are available!\n")
 
 
 def drop(current_state, argument):
@@ -324,14 +447,24 @@ def drop(current_state, argument):
         print("\nI'm wondering... What should I drop?\n")
         return
     item = argument
-    if item not in current_state["bag"]:
-        print("\nThere is no such item in the bag.\n")
+    if item not in current_state["bag"] and current_state["does_murloc_wear_a_bag"]:
+        print(f"\nThere is no {item} in the bag.\n")
+        return
+    elif (
+        item not in current_state["bag"] and not current_state["does_murloc_wear_a_bag"]
+    ):
+        print(f"\nI don't have a {item}.\n")
+        return
+    if item == "strange recipe":
+        print("I can't drop a quest item.\n")
         return
     current_state["bag"][item] -= 1
+    current_state["items_in_the_bag"] -= 1
     if current_state["bag"][item] == 0:
         current_state["bag"].pop(item)
     if current_state["bag"] == {}:
         current_state["unlocked_actions"].remove("drop")
+        current_state["unlocked_actions"].remove("inspect")
     print(f"\n{item.title()} is dropped.\n")
 
 
@@ -346,11 +479,74 @@ def walk_around(current_state, argument):
         current_state["unlocked_actions"].remove("collect")
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
+
     current_state["searched_here"] = False
     print("\nWalking around and describing the area.\n")
     if "search the area" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("search the area")
-        print("New actions are available!\n")
+        if "search the area" not in current_state["known_actions"]:
+            current_state["known_actions"].append("search the area")
+            print("New actions are available!\n")
+
+
+def build_a_house(current_state, argument):
+    if "drop" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
+    if current_state["current_location"] != "lagoon":
+        print("I won't build in this location.")
+        return
+    if 0 < can_murloc_finish_a_house(current_state, argument) < 21:
+        print("I still need more materials.")
+        return
+    elif can_murloc_finish_a_house(current_state, argument) == 0:
+        print("I don't have enough materials to try...")
+        return
+    print("success description.\nThe End.\n\n")
+    current_state["game_running"] = False
+    input("Type anything to go back to menu: ")
+    main()
+
+
+def can_murloc_build(current_state, argument):
+    _quest_descriptions, quest_requirements, _quest_completion = quests(
+        current_state, argument
+    )
+    item_count = 0
+    for item_from_bag in current_state["bag"]:
+        if item_from_bag in quest_requirements["new home"]:
+            if (
+                current_state["bag"][item_from_bag]
+                > quest_requirements["new home"][item_from_bag]
+            ):
+                item_count += quest_requirements["new home"][item_from_bag]
+                continue
+            item_count += current_state["bag"][item_from_bag]
+    return bool(
+        current_state["current_location"] == "lagoon"
+        and current_state["house_quest_received"]
+        and item_count >= 7
+    )
+
+
+def can_murloc_finish_a_house(current_state, argument):
+    _quest_descriptions, quest_requirements, _quest_completion = quests(
+        current_state, argument
+    )
+    item_count = 0
+    for item_from_bag in current_state["bag"]:
+        if item_from_bag in quest_requirements["new home"]:
+            if (
+                current_state["bag"][item_from_bag]
+                > quest_requirements["new home"][item_from_bag]
+            ):
+                item_count += quest_requirements["new home"][item_from_bag]
+                continue
+            item_count += current_state["bag"][item_from_bag]
+    return item_count
 
 
 def where_am_i(current_state, argument):
@@ -361,6 +557,8 @@ def dance(current_state, argument):
     print("\nMrGlMrGl wiggles his fins. Nothing happens.\n")
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
+    if "inspect" in current_state["unlocked_actions"]:
+        current_state["unlocked_actions"].remove("inspect")
 
 
 def joke(current_state, argument):
@@ -375,6 +573,18 @@ def quit_game(current_state=None, argument=None):
     print("\nMrGlMrGl: MrgArh! <'Bye!'>\n")
     if current_state is not None:
         current_state["game_running"] = False
+
+
+def items_descriptions(current_state, argument):
+    descriptions = {
+        "strange recipe": "strange recipe description. 6 bamboo, 4 reed, 5 stones, 2 rope, 4 shells.",
+        "shell": "shell description",
+        "stone": "stone description",
+        "rope": "rope description",
+        "bamboo": "bamboo description",
+        "reed": "reed description",
+    }
+    return descriptions[argument]
 
 
 main()
