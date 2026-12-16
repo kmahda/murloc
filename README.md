@@ -10,3 +10,33 @@ It is not affiliated with Blizzard and does not contain any Blizzard files.
 
 [Game design](game_design.md)
 [Visual design](visual_design.md)
+
+## How to run
+
+You need git and Python 3.14.
+
+On RHEL 9, install Python 3.14 with:
+
+```bash
+sudo dnf install python3.14
+```
+
+On other systems, install Python 3.14 first.
+
+Clone the repository and start the game:
+
+```bash
+git clone https://github.com/kmahda/murloc.git
+cd murloc
+python3.14 murloc.py
+```
+
+## How to run the tests
+
+Run this from the `murloc` folder:
+
+```bash
+./run_tests.sh
+```
+
+Each test prints `PASS` or `FAIL`. If a test fails, you also see the difference between the expected and the real output.
