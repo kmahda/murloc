@@ -15,7 +15,7 @@ It is not affiliated with Blizzard and does not contain any Blizzard files.
 
 You need git and Python 3.14.
 
-On RHEL 9, install Python 3.14 with:
+On RHEL/CentOS/Fedora, install Python 3.14 with:
 
 ```bash
 sudo dnf install python3.14
