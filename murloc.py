@@ -71,6 +71,7 @@ def level_1():
             "quests": print_quests,
             "look around": look_around,
             "walk around": walk_around,
+            "swim around": swim_around,
             "search the area": search,
             "build a house": build_a_house,
             "open the bag": open_the_bag,
@@ -160,20 +161,26 @@ def print_help(current_state, argument):
     for key in current_state["actions"]:
         if key not in current_state["unlocked_actions"]:
             continue
-        the_help += "- "
         if key == "go to":
-            the_help += f"{key.capitalize()} <location>\n"
+            the_help += f"- {key.capitalize()} <location>\n"
             continue
         elif key == "drop" or key == "inspect":
             if not current_state["does_murloc_wear_a_bag"]:
-                the_help += f"{key.capitalize()} <item in hands>\n"
+                the_help += f"- {key.capitalize()} <item in hands>\n"
                 continue
-            the_help += f"{key.capitalize()} <item from the bag>\n"
+            the_help += f"- {key.capitalize()} <item from the bag>\n"
             continue
         elif key == "collect":
-            the_help += f"{key.capitalize()} <item>\n"
+            the_help += f"- {key.capitalize()} <item>\n"
             continue
-        the_help += f"{key}\n".capitalize()
+        elif (
+            current_state["current_location"] == "sea"
+            and key == "walk around"
+            or current_state["current_location"] != "sea"
+            and key == "swim around"
+        ):
+            continue
+        the_help += f"- {key.capitalize()}\n"
     print(the_help)
 
 
@@ -228,10 +235,18 @@ def look_around(current_state, argument):
         current_state["looked_around_at"].append(current_state["current_location"])
     if "go to" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("go to")
-        if "walk around" not in current_state["unlocked_actions"]:
+        if (
+            "walk around" not in current_state["unlocked_actions"]
+            or "swim around" not in current_state["unlocked_actions"]
+        ):
             current_state["unlocked_actions"].append("walk around")
-            if "walk around" not in current_state["known_actions"]:
+            current_state["unlocked_actions"].append("swim around")
+            if (
+                "walk around" not in current_state["known_actions"]
+                or "swim around" not in current_state["known_actions"]
+            ):
                 current_state["known_actions"].append("walk around")
+                current_state["known_actions"].append("swim around")
                 print("\nNew actions are available!")
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
@@ -469,7 +484,10 @@ def drop(current_state, argument):
     print(f"\n{item.title()} is dropped.\n")
 
 
-def walk_around(current_state, argument):
+def walk_around(current_state, argument, from_the_sea=False):
+    if current_state["current_location"] == "sea" and not from_the_sea:
+        print("\nCan't walk in the sea. I can swim, though.\n")
+        return
     if current_state["found_items"] != []:
         output = "You left behind "
         for item in current_state["found_items"]:
@@ -484,12 +502,22 @@ def walk_around(current_state, argument):
         current_state["unlocked_actions"].remove("inspect")
 
     current_state["searched_here"] = False
-    print("\nWalking around and describing the area.\n")
+    if from_the_sea:
+        print("\nDescribing swimming round process and the view.\n")
+    else:
+        print("\nWalking around and describing the area.\n")
     if "search the area" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("search the area")
         if "search the area" not in current_state["known_actions"]:
             current_state["known_actions"].append("search the area")
             print("New actions are available!\n")
+
+
+def swim_around(current_state, argument):
+    if current_state["current_location"] != "sea":
+        print("\nCan't swim here. I can walk, though.\n")
+        return
+    walk_around(current_state, None, True)
 
 
 def build_a_house(current_state, argument):
