@@ -1,3 +1,4 @@
+import random
 import string
 import subprocess
 
@@ -150,7 +151,7 @@ def get_options(choice, current_state):
 
 
 def unknown_command(current_state, argument):
-    print("\nMrGlMrGl thinks: he can ask for help, or swim away (quit).\n")
+    print(f"\n{wrong_input_reply()}\n")
 
 
 def print_help(current_state, argument):
@@ -585,6 +586,18 @@ def items_descriptions(current_state, argument):
         "reed": "reed description",
     }
     return descriptions[argument]
+
+
+def wrong_input_reply():
+    messages = [
+        "Wrong input message 1",
+        "Wrong input message 2",
+        "Wrong input message 3",
+        "Wrong input message 4",
+        "Wrong input message 5",
+        "Wrong input message 6",
+    ]
+    return random.choice(messages)
 
 
 main()
