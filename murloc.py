@@ -628,4 +628,5 @@ def wrong_input_reply():
     return random.choice(messages)
 
 
-main()
+if __name__ == "__main__":
+    main()
