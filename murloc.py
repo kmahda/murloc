@@ -4,14 +4,16 @@ import subprocess
 
 
 def main():
+    game_state = "running"
     try:
-        subprocess.run("clear", check=False)
-        title()
-        choice = players_choice(the_menu())
-        if choice == "1":
-            level_1()
-        elif choice == "2":
-            quit_game()
+        while game_state != "quit_the_game":
+            subprocess.run("clear", check=False)
+            title()
+            choice = players_choice(the_menu())
+            if choice == "1":
+                game_state = level_1()
+            elif choice == "2":
+                game_state = quit_game()
     except KeyboardInterrupt, EOFError:
         print()
         quit_game()
@@ -107,9 +109,12 @@ def level_1():
         )
         answer, argument = get_options(choice, current_state)
         if callable(answer):
-            answer(current_state, argument)
+            response = answer(current_state, argument)
+            if response == "quit_the_game":
+                return "quit_the_game"
         elif isinstance(answer, str):
             print(answer)
+    return "back_to_menu"
 
 
 def level_1_story():
@@ -534,10 +539,9 @@ def build_a_house(current_state, argument):
     elif can_murloc_finish_a_house(current_state, argument) == 0:
         print("I don't have enough materials to try...")
         return
-    print("success description.\nThe End.\n\n")
+    print("success description.\nThe End.\n")
     current_state["game_running"] = False
     input("Type anything to go back to menu: ")
-    main()
 
 
 def can_murloc_build(current_state, argument):
@@ -602,6 +606,7 @@ def quit_game(current_state=None, argument=None):
     print("\nMrGlMrGl: MrgArh! <'Bye!'>\n")
     if current_state is not None:
         current_state["game_running"] = False
+    return "quit_the_game"
 
 
 def items_descriptions(current_state, argument):

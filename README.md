@@ -33,10 +33,14 @@ python3.14 murloc.py
 
 ## How to run the tests
 
-Run this from the `murloc` folder:
+Run this from the `murloc` directory:
 
 ```bash
 ./run_tests.sh
+```
+
+```pytest
+python -m pytest
 ```
 
 Each test prints `PASS` or `FAIL`. If a test fails, you also see the difference between the expected and the real output.

@@ -108,3 +108,5 @@ def test_player_can_win():
     print(result.stdout)
     assert result.returncode == 0
     assert "The End." in result.stdout
+    assert "Type anything to go back to menu: " in result.stdout
+    assert result.stdout.count("== M E N U ==") == 2
