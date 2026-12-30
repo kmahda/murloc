@@ -1,4 +1,4 @@
-import murloc
+import general_actions
 
 
 def test_collect_full_hands():
@@ -9,7 +9,7 @@ def test_collect_full_hands():
         "items_in_the_bag": 4,
         "found_items": ["reed", "stone"],
     }
-    murloc.collect(current_state, "stone")
+    general_actions.collect(current_state, "stone")
     assert current_state["items_in_the_bag"] == 4
     assert current_state["bag"] == {"stone": 2, "shell": 2}
     assert current_state["found_items"] == ["reed", "stone"]
