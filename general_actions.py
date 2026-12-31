@@ -108,8 +108,8 @@ def look_around(current_state, argument):
         ):
             current_state["unlocked_actions"].append("walk around")
             current_state["unlocked_actions"].append("swim around")
-            if not learn_actions(current_state, ["walk around", "swim around"]):
-                print()
+    if not learn_actions(current_state, ["walk around", "swim around"]):
+        print()
     close_the_bag(current_state)
 
 
