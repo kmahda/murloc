@@ -22,6 +22,7 @@ def test_build_a_house_success():
             "inspect",
         ],
         "game_running": True,
+        "does_murloc_wear_a_bag": True,
         "bag": {"bamboo": 6, "reed": 4, "stone": 5, "rope": 2, "shell": 4},
     }
     level1.build_a_house(current_state, None)
@@ -51,6 +52,7 @@ def test_build_a_house_failed():
             "inspect",
         ],
         "game_running": True,
+        "does_murloc_wear_a_bag": True,
         "bag": {"bamboo": 4, "reed": 2, "stone": 5, "rope": 2, "shell": 4},
     }
     level1.build_a_house(current_state, None)

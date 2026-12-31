@@ -190,6 +190,8 @@ def close_the_bag(current_state):
     if "inspect" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("inspect")
         was_bag_opened = True
+    if current_state["does_murloc_wear_a_bag"] and was_bag_opened:
+        print("\nThe bag is closed.\n")
     return was_bag_opened
 
 
