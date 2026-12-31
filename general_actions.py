@@ -57,10 +57,7 @@ def where_am_i(current_state, argument):
 
 def dance(current_state, argument):
     print("\nMrGlMrGl wiggles his fins. Nothing happens.\n")
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
-    if "inspect" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("inspect")
+    close_the_bag(current_state)
 
 
 def joke(current_state, argument):
@@ -118,10 +115,7 @@ def look_around(current_state, argument):
                 current_state["known_actions"].append("walk around")
                 current_state["known_actions"].append("swim around")
                 print("\nNew actions are available!")
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
-    if "inspect" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("inspect")
+    close_the_bag(current_state)
     print()
 
 
@@ -147,10 +141,7 @@ def go_to(current_state, argument):
         current_state["found_items"] = []
     if "collect" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("collect")
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
-    if "inspect" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("inspect")
+    close_the_bag(current_state)
     current_state["searched_here"] = False
     print(f"\nI'm in {current_state['current_location']} now.\n")
     if (
@@ -191,11 +182,19 @@ def open_the_bag(current_state, argument):
         print("\nNew actions are available!\n")
 
 
-def search(current_state, argument):
+def close_the_bag(current_state):
+    was_bag_opened = False
     if "drop" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("drop")
+        was_bag_opened = True
     if "inspect" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("inspect")
+        was_bag_opened = True
+    return was_bag_opened
+
+
+def search(current_state, argument):
+    close_the_bag(current_state)
     if current_state["found_items"] == [] and current_state["searched_here"]:
         print("\nI've searched this area and there is nothing in here.\n")
         return
@@ -311,8 +310,7 @@ def drop(current_state, argument):
     if current_state["bag"][item] == 0:
         current_state["bag"].pop(item)
     if current_state["bag"] == {}:
-        current_state["unlocked_actions"].remove("drop")
-        current_state["unlocked_actions"].remove("inspect")
+        close_the_bag(current_state)
     print(f"\n{item.title()} is dropped.\n")
 
 
@@ -328,10 +326,7 @@ def walk_around(current_state, argument, from_the_sea=False):
         current_state["found_items"] = []
     if "collect" in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].remove("collect")
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
-    if "inspect" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("inspect")
+    close_the_bag(current_state)
 
     current_state["searched_here"] = False
     if from_the_sea:

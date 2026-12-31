@@ -69,6 +69,7 @@ def level_1():
                 return "quit_the_game"
         elif isinstance(answer, str):
             print(answer)
+    input("Type anything to go back to menu: ")
     return "back_to_menu"
 
 
@@ -112,10 +113,7 @@ def get_options(choice, current_state):
 
 
 def build_a_house(current_state, argument):
-    if "drop" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("drop")
-    if "inspect" in current_state["unlocked_actions"]:
-        current_state["unlocked_actions"].remove("inspect")
+    general_actions.close_the_bag(current_state)
     if current_state["current_location"] != "lagoon":
         print("I won't build in this location.")
         return
@@ -127,4 +125,3 @@ def build_a_house(current_state, argument):
         return
     print("success description.\nThe End.\n")
     current_state["game_running"] = False
-    input("Type anything to go back to menu: ")
