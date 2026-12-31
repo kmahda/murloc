@@ -108,15 +108,9 @@ def look_around(current_state, argument):
         ):
             current_state["unlocked_actions"].append("walk around")
             current_state["unlocked_actions"].append("swim around")
-            if (
-                "walk around" not in current_state["known_actions"]
-                or "swim around" not in current_state["known_actions"]
-            ):
-                current_state["known_actions"].append("walk around")
-                current_state["known_actions"].append("swim around")
-                print("\nNew actions are available!")
+            if not learn_actions(current_state, ["walk around", "swim around"]):
+                print()
     close_the_bag(current_state)
-    print()
 
 
 def go_to(current_state, argument):
@@ -149,9 +143,7 @@ def go_to(current_state, argument):
         and "build a house" not in current_state["unlocked_actions"]
     ):
         current_state["unlocked_actions"].append("build a house")
-        if "build a house" not in current_state["known_actions"]:
-            current_state["known_actions"].append("build a house")
-            print("\nNew actions are available!\n")
+        learn_actions(current_state, ["build a house"])
 
 
 def open_the_bag(current_state, argument):
@@ -173,13 +165,18 @@ def open_the_bag(current_state, argument):
         current_state["unlocked_actions"].append("drop")
     if "inspect" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("inspect")
-    if (
-        "drop" not in current_state["known_actions"]
-        and "inspect" not in current_state["known_actions"]
-    ):
-        current_state["known_actions"].append("drop")
-        current_state["known_actions"].append("inspect")
+    learn_actions(current_state, ["drop", "inspect"])
+
+
+def learn_actions(current_state, actions: list):
+    is_added = False
+    for action in actions:
+        if action not in current_state["known_actions"]:
+            current_state["known_actions"].append(action)
+            is_added = True
+    if is_added:
         print("\nNew actions are available!\n")
+    return is_added
 
 
 def close_the_bag(current_state):
@@ -218,9 +215,7 @@ def search(current_state, argument):
         output += f"{item}, "
     print(output[:-2] + ".\n")
     current_state["searched_here"] = True
-    if "collect" not in current_state["known_actions"]:
-        current_state["known_actions"].append("collect")
-        print("\nNew actions are available!\n")
+    learn_actions(current_state, ["collect"])
 
 
 def collect(current_state, argument):
@@ -286,9 +281,7 @@ def inspect(current_state, argument):
             and "build a house" not in current_state["unlocked_actions"]
         ):
             current_state["unlocked_actions"].append("build a house")
-            if "build a house" not in current_state["known_actions"]:
-                current_state["known_actions"].append("build a house")
-                print("\nNew actions are available!\n")
+            learn_actions(current_state, ["build a house"])
 
 
 def drop(current_state, argument):
@@ -337,9 +330,7 @@ def walk_around(current_state, argument, from_the_sea=False):
         print("\nWalking around and describing the area.\n")
     if "search the area" not in current_state["unlocked_actions"]:
         current_state["unlocked_actions"].append("search the area")
-        if "search the area" not in current_state["known_actions"]:
-            current_state["known_actions"].append("search the area")
-            print("New actions are available!\n")
+        learn_actions(current_state, ["search the area"])
 
 
 def swim_around(current_state, argument):
